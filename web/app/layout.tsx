@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
-
-// Barlow: chữ kiểu bảng giờ tàu, số có độ rộng đều. Barlow Condensed cho số lớn và tiêu đề.
-const sans = Barlow({ subsets: ["latin"], variable: "--font-sans", weight: ["400", "500", "600", "700"] });
-const cond = Barlow_Condensed({ subsets: ["latin"], variable: "--font-cond", weight: ["500", "600", "700"] });
+import { Nav } from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: "QMS Pulse",
-  description: "Live block timing for the QMS chain, and cover that pays out when blocks stall.",
+  title: "QMS Lend",
+  description: "Lock QMS, mint a test stablecoin, priced by an on-chain average of the QWAP pool. QMS testnet.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${cond.variable}`}>
+    <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <Nav />
+          {children}
+        </Providers>
       </body>
     </html>
   );

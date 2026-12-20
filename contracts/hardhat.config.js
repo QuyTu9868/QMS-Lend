@@ -7,12 +7,13 @@ require("dotenv").config(); // thêm .env trong thư mục contracts nếu có
 
 module.exports = {
   solidity: { version: "0.8.24", settings: { optimizer: { enabled: true, runs: 200 } } },
+  etherscan: {
+    apiKey: { qmsTestnet: "none" }, // Blockscout khong can khoa
+    customChains: [{ network: "qmsTestnet", chainId: 19480, urls: { apiURL: "https://testnet.qmsscan.io/api", browserURL: "https://testnet.qmsscan.io" } }],
+  },
+  sourcify: { enabled: false },
   paths: { sources: "./src" }, // dùng chung thư mục src với Foundry
   networks: {
-    // Chain giả lập trong máy: LOCAL_BACK_HOURS cho nó khởi động từ vài giờ trước, để tạo được lịch sử block
-    hardhat: process.env.LOCAL_BACK_HOURS
-      ? { initialDate: new Date(Date.now() - Number(process.env.LOCAL_BACK_HOURS) * 3600e3).toISOString() }
-      : {},
     qmsTestnet: {
       url: process.env.QMS_RPC_URL || "https://rpc.testnet.qms.finance",
       chainId: 19480,

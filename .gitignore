@@ -1,26 +1,16 @@
-# Bí mật: khóa ví deploy. KHÔNG BAO GIỜ đưa lên GitHub
-.env
-.env.*
+node_modules
+.env*
 !.env.example
-**/.env
-**/.env.*
-!**/.env.example
-
-# Thư viện và bản build
-node_modules/
-.next/
-web/e2e-report/
-web/test-results/
-contracts/artifacts/
-contracts/cache/
-contracts/out-forge/
-
-# File tạm khi quay video và thiết kế
-video/raw/
-.impeccable/review/
-.impeccable/mocks/
-
-# Bản cũ đã cất và công cụ của trợ lý
-_archive/
-.claude/
-skills-lock.json
+artifacts
+cache
+out-forge
+.next
+.claude
+test-results
+e2e-report
+*.tsbuildinfo
+.impeccable
+*.log
+_archive
+.next-e2e
+CHECKPOINTS.md

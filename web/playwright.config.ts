@@ -1,27 +1,24 @@
 import { defineConfig } from "@playwright/test";
 
-// Test đầu cuối trên chain giả lập Hardhat. Cần chạy sẵn: node Hardhat, seed-local, miner-local (xem CHECKPOINTS.md).
-// Các test chạy nối tiếp trên cùng một trạng thái chain, nên nên dựng lại chain (seed) trước mỗi lần chạy cả bộ.
+// E2E on a local fork of QMS testnet. `npm run e2e` starts anvil and a build of the app pointed at it.
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
-  fullyParallel: false,
   timeout: 240_000,
   expect: { timeout: 60_000 },
-  reporter: [["list"], ["html", { open: "never", outputFolder: "e2e-report" }]],
-  use: {
-    baseURL: process.env.E2E_BASE || "http://localhost:3000",
-    channel: "chrome", // dùng Chrome đã cài sẵn
-    headless: true,
-    viewport: { width: 1440, height: 900 },
-    reducedMotion: "reduce",
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
-  },
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 180_000,
-  },
+  reporter: [["list"]],
+  use: { baseURL: "http://localhost:3200", channel: "chrome", viewport: { width: 1280, height: 900 }, screenshot: "only-on-failure" },
+  webServer: [
+    {
+      command: "anvil --fork-url https://rpc.testnet.qms.finance --port 8546 --block-time 1 --silent",
+      port: 8546,
+      timeout: 120_000,
+    },
+    {
+      command: "npx next build --turbopack && npx next start -p 3200",
+      url: "http://localhost:3200",
+      env: { NEXT_PUBLIC_RPC_URL: "http://127.0.0.1:8546", NEXT_DIST_DIR: ".next-e2e" },
+      timeout: 300_000,
+    },
+  ],
 });
