@@ -69,6 +69,7 @@ async function main() {
       await tick();
     } catch (e) {
       console.log(new Date().toISOString(), "tick failed:", e.shortMessage || e.message);
+      if (process.env.ONCE) process.exitCode = 1; // de job tren cloud bao do
     }
     if (process.env.ONCE) return;
     await new Promise((r) => setTimeout(r, 60_000));

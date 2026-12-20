@@ -68,6 +68,8 @@ npx hardhat run scripts/deploy.js --network qmsTestnet
 npx hardhat run scripts/keeper.js --network qmsTestnet
 ```
 
+On the live deployment a [GitHub Actions job](.github/workflows/keeper.yml) refreshes the price. GitHub can delay scheduled jobs, and then new loans pause until the next run.
+
 Web app:
 
 ```bash
