@@ -14,3 +14,5 @@ e2e-report
 _archive
 .next-e2e
 CHECKPOINTS.md
+/web/out
+.next-static
