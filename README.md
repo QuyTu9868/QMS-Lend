@@ -10,10 +10,10 @@ All verified on QMSScan. No owner, no upgrade.
 
 | Contract | Address |
 |---|---|
-| QwapTwapOracle | [0x31F1d2E3D57253C993Bcfa76b12D0372A70BD65E](https://testnet.qmsscan.io/address/0x31F1d2E3D57253C993Bcfa76b12D0372A70BD65E) |
-| QusdVault (qUSD) | [0x681c993939BaEd7CE5C76f05df5C0592bA4905b1](https://testnet.qmsscan.io/address/0x681c993939BaEd7CE5C76f05df5C0592bA4905b1) |
-| DemoOracle | [0xb452e794E841521877F4A242Ce71c65a9A50A6fB](https://testnet.qmsscan.io/address/0xb452e794E841521877F4A242Ce71c65a9A50A6fB) |
-| Demo vault (dqUSD) | [0x3a49E1278b6b6bAfa63960F80F9C589f19d59A50](https://testnet.qmsscan.io/address/0x3a49E1278b6b6bAfa63960F80F9C589f19d59A50) |
+| QwapTwapOracle | [0x43ef6d5eeEE10F1Ee6a19dc149633411d44CA632](https://testnet.qmsscan.io/address/0x43ef6d5eeEE10F1Ee6a19dc149633411d44CA632) |
+| QusdVault (qUSD) | [0x76E3caA727051Aef1C05a7EFDaf10e08118A6D86](https://testnet.qmsscan.io/address/0x76E3caA727051Aef1C05a7EFDaf10e08118A6D86) |
+| DemoOracle | [0x0d7d55563bD54B7536Cb71255c2F6a1abdBcEf01](https://testnet.qmsscan.io/address/0x0d7d55563bD54B7536Cb71255c2F6a1abdBcEf01) |
+| Demo vault (dqUSD) | [0xE1B761b4bF292Bcd6f8c6EB8288fc714E1BcC7fe](https://testnet.qmsscan.io/address/0xE1B761b4bF292Bcd6f8c6EB8288fc714E1BcC7fe) |
 
 ## How it works
 
@@ -42,11 +42,14 @@ interface IPriceOracle {
 Fixed:
 - The demo market could be locked for good by filling its debt ceiling. The demo vault now has no ceiling.
 - Redeeming at the lagging average could take about 9% from a healthy borrower. The allowed price gap is now 2%, not above the 2% fee.
+- Liquidation used to work on a stale price. After hours without `update()` the average lagged the market, and a vault at 200% could be liquidated. Liquidation now needs a healthy price; anyone can call `update()` first.
+- A redemption landing just before a full repay made the repay revert. `repay(type(uint256).max)` now pays whatever is owed.
 
 Still open:
-- Someone who sells enough QMS into the pool and holds the price down for 30 minutes can liquidate safe loans. In our test that took about 280,000 QMS. The low debt ceiling limits the gain.
+- Someone who sells enough QMS into the pool and holds the price down until the 30 minute average catches up can liquidate safe loans. In our test that took about 280,000 QMS. The low debt ceiling limits the gain.
 - If the price falls faster than vaults are liquidated, or a vault is too small to be worth it, debt stays without enough QMS behind it.
 - The demo market theft described above.
+- Liquidation repays the whole debt, and qUSD only comes from minting under the 5,000 ceiling. If one vault holds most of the ceiling, nobody can mint enough to liquidate it. Partial liquidation is in the 90 day plan.
 
 Also: USDC is treated as one dollar, block timestamps come from miners run by the QMS team, and there is no external audit. qUSD is a test token with no promise of holding one dollar.
 

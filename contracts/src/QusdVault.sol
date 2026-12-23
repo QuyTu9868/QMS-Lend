@@ -75,8 +75,11 @@ contract QusdVault is ERC20, ReentrancyGuard {
     }
 
     /// @notice Never needs the oracle. Repay everything or leave at least minDebt.
+    /// type(uint256).max repays the whole debt, so a redemption landing first cannot make it revert.
     function repay(uint256 amount) external {
-        _reduceDebt(vaults[msg.sender], amount);
+        Vault storage v = vaults[msg.sender];
+        if (amount == type(uint256).max) amount = v.debt;
+        _reduceDebt(v, amount);
         emit Repaid(msg.sender, amount);
     }
 
@@ -91,10 +94,11 @@ contract QusdVault is ERC20, ReentrancyGuard {
     }
 
     /// @notice Anyone repays the whole debt of a vault below 150% and takes collateral worth 110% of it.
-    /// What is left stays in the vault for its owner. Works on an unhealthy oracle so a crash can be cleared.
+    /// What is left stays in the vault for its owner. Needs a healthy oracle: a stale average can sit far
+    /// from the market and would liquidate safe vaults. Anyone can call the oracle's update() first.
     function liquidate(address owner) external nonReentrant {
         Vault storage v = vaults[owner];
-        (uint256 price,) = oracle.read();
+        uint256 price = _healthyPrice();
         if (_isSafe(v, price)) revert NotLiquidatable();
         uint256 debt = v.debt;
         uint256 taken = debt * LIQUIDATOR_PCT * 1e18 / (100 * price);
@@ -106,7 +110,7 @@ contract QusdVault is ERC20, ReentrancyGuard {
         _send(msg.sender, taken);
     }
 
-    /// @notice Swap qUSD for QMS at the oracle price, out of the vault you choose, minus a 0.5% fee.
+    /// @notice Swap qUSD for QMS at the oracle price, out of the vault you choose, minus a 2% fee.
     function redeem(address owner, uint256 amount) external nonReentrant {
         Vault storage v = vaults[owner];
         uint256 value = amount * 1e18 / _healthyPrice();

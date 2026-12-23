@@ -142,7 +142,8 @@ const PLAIN: Record<string, string> = {
 export function explain(e: unknown) {
   if (!(e instanceof BaseError)) return "Something went wrong.";
   const named = e.walk((x) => !!(x as { data?: { errorName?: string } }).data?.errorName) as { data?: { errorName: string } } | null;
-  if (named?.data) return PLAIN[named.data.errorName] ?? named.data.errorName;
+  const plain = named?.data && PLAIN[named.data.errorName];
+  if (plain) return plain; // Panic and Error fall through to the checks below
   if (/underflow or overflow/i.test(e.message)) return "That is more than the vault holds now. Check the updated numbers and try again.";
   if (/insufficient funds|exceeds the balance/i.test(e.message)) return "Not enough QMS in your wallet. Get some from the faucet.";
   if (/rejected|denied/i.test(e.message)) return "You rejected the request in your wallet.";

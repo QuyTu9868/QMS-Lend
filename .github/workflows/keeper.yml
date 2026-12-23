@@ -1,9 +1,10 @@
 name: keeper
 # Refreshes the oracle. It needs an update at least every 90 minutes to stay healthy.
+# GitHub starts scheduled jobs only every few hours, so each run keeps the keeper loop alive for ~6 hours.
 # The key is a throwaway testnet wallet that only pays gas.
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 concurrency: keeper
 permissions:
@@ -11,7 +12,7 @@ permissions:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: contracts
@@ -23,7 +24,7 @@ jobs:
           cache: npm
           cache-dependency-path: contracts/package-lock.json
       - run: npm ci
-      - run: npx hardhat run scripts/keeper.js --network qmsTestnet
+      # stops itself before the job limit; exit 124 from timeout means it ran the full time
+      - run: timeout 350m npx hardhat run scripts/keeper.js --network qmsTestnet || [ $? -eq 124 ]
         env:
-          ONCE: "1"
           PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}

@@ -87,7 +87,10 @@ contract QusdVaultTest is Test {
         vm.startPrank(bob);
         vm.expectRevert(QusdVault.NotLiquidatable.selector);
         vault.liquidate(alice);
-        oracle.set(0.4e18, false); // still allowed on an unhealthy oracle
+        oracle.set(0.4e18, false); // a stale or off-market price cannot liquidate
+        vm.expectRevert(QusdVault.OracleUnhealthy.selector);
+        vault.liquidate(alice);
+        oracle.set(0.4e18, true);
         uint256 before = bob.balance;
         vault.liquidate(alice);
         vm.stopPrank();
@@ -106,6 +109,20 @@ contract QusdVaultTest is Test {
         vm.prank(bob);
         vault.liquidate(alice);
         assertEq(bob.balance - before, 300e18);
+    }
+
+    function test_repayMaxClearsDebtAfterARedemption() public {
+        _open(alice, 600e18, 100e18);
+        vm.prank(alice);
+        vault.transfer(bob, 10e18);
+        vm.prank(bob);
+        vault.redeem(alice, 1); // lands before the owner's full repay
+        vm.prank(bob);
+        vault.transfer(alice, 10e18 - 1);
+        vm.prank(alice);
+        vault.repay(type(uint256).max);
+        (, uint256 d) = _vault(alice);
+        assertEq(d, 0);
     }
 
     function test_redeemPaysAtOraclePriceMinusFee() public {

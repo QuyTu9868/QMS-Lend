@@ -92,9 +92,10 @@ contract HackTest is Test {
         vm.warp(block.timestamp + 30 minutes); // nobody arbitrages the pool back
         (, bool healthy) = o.read();
         vm.prank(eve);
+        if (!healthy) vm.expectRevert(QusdVault.OracleUnhealthy.selector); // the dump is caught by the spot gap check
         v.liquidate(victim);
         (, uint256 debt) = v.vaults(victim);
-        assertEq(debt, 0);
+        assertEq(debt == 0, healthy);
         emit log_named_uint("QMS sold to move the price", dump / 1e18);
         emit log_named_string("oracle healthy during liquidation", healthy ? "yes" : "no");
     }

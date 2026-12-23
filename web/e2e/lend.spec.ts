@@ -3,8 +3,8 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const RPC = "http://127.0.0.1:8546";
-const ORACLE = "0x31F1d2E3D57253C993Bcfa76b12D0372A70BD65E";
-const VAULT = "0x681c993939BaEd7CE5C76f05df5C0592bA4905b1";
+const ORACLE = "0x43ef6d5eeEE10F1Ee6a19dc149633411d44CA632";
+const VAULT = "0x76E3caA727051Aef1C05a7EFDaf10e08118A6D86";
 const user = (n: number) => `0x${"0".repeat(36)}b0b${n}`;
 
 async function rpc(method: string, params: unknown[] = []) {

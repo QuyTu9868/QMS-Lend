@@ -48,7 +48,7 @@ export function Market({ market: m }: { market: M }) {
   const needed = price && borrow ? (newDebt * 2n * E18 + price - 1n) / price : 0n;
   const lock = needed > collateral ? needed - collateral : 0n;
   const blocked = oracle.healthy !== true;
-  const short = !!qms && lock > qms.value;
+  const short = !!qms && lock + E18 / 100n > qms.value; // keep 0.01 QMS for gas
 
   const myRatio = price && debt > 0n ? ratio(collateral, debt, price) : undefined;
   const underwater = myRatio !== undefined && myRatio < 150;
@@ -67,6 +67,9 @@ export function Market({ market: m }: { market: M }) {
   const open = history.data?.vaults.filter((v) => v.debt > 0n) ?? [];
   const chosen = open.find((v) => v.owner === target);
   const redeem = amount(redeemText);
+  // the vault must owe 0 or at least 1 after a redemption
+  const redeemBad = !chosen || redeem === 0n || redeem > chosen.debt || (redeem < chosen.debt && chosen.debt - redeem < E18);
+  const canLiquidate = !!chosen && !!price && !blocked && balance >= chosen.debt && chosen.collateral * price * 100n < chosen.debt * 150n * E18;
 
   const ready = isConnected && chainId === qmsTestnet.id;
 
@@ -220,15 +223,16 @@ export function Market({ market: m }: { market: M }) {
             <span>{m.symbol} to redeem</span>
             <input inputMode="decimal" value={redeemText} onChange={(e) => setRedeemText(e.target.value)} placeholder="0" />
           </label>
+          {chosen && <span className="muted">Up to {num(chosen.debt)}. The vault must owe nothing or at least 1 after.</span>}
         </div>
         <div className="buttons">
-          <button type="button" className="btn" disabled={!ready || tx.busy || blocked || !chosen || redeem === 0n || redeem > balance} onClick={() => tx.send("Redeem", call("redeem", [target, redeem]))}>
+          <button type="button" className="btn" disabled={!ready || tx.busy || blocked || redeemBad || redeem > balance} onClick={() => tx.send("Redeem", call("redeem", [target, redeem]))}>
             Redeem
           </button>
           <button
             type="button"
             className="btn"
-            disabled={!ready || tx.busy || !chosen || !price || chosen.collateral * price * 100n >= chosen.debt * 150n * E18 || balance < chosen.debt}
+            disabled={!ready || tx.busy || !canLiquidate}
             onClick={() => tx.send("Liquidate", call("liquidate", [target]))}
           >
             Liquidate
