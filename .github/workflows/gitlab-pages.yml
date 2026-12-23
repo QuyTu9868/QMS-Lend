@@ -1,0 +1,42 @@
+name: gitlab-pages
+# MetaMask flags every *.vercel.app domain as a wallet drainer, *.gitlab.io is not flagged.
+# Builds the static site and pushes it to the GitLab project <user>.gitlab.io, whose own CI publishes it.
+# Needs repo variable GITLAB_USER and secret GITLAB_TOKEN (project access token, write_repository).
+on:
+  push:
+    branches: [main]
+    paths: [web/**, .github/workflows/gitlab-pages.yml]
+  workflow_dispatch:
+concurrency: gitlab-pages
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          STATIC_EXPORT: "1"
+      - name: Push to GitLab
+        env:
+          GITLAB_USER: ${{ vars.GITLAB_USER }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p ../site && mv out ../site/public && cd ../site
+          printf 'pages:\n  stage: deploy\n  script: ["echo publish"]\n  artifacts:\n    paths: [public]\n  rules:\n    - if: $CI_COMMIT_BRANCH == "main"\n' > .gitlab-ci.yml
+          git init -q -b main
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "Site ${GITHUB_SHA::7}"
+          git push -q --force "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_USER}/${GITLAB_USER}.gitlab.io.git" main
