@@ -2,7 +2,7 @@
 
 Lock QMS, borrow a test stablecoin (qUSD), and pay it back to get your QMS again. The price comes from an on-chain 30 minute average of the QWAP WQMS/USDC pool, and any other contract can read it.
 
-**App:** https://qms-lend.vercel.app (QMS Testnet, chain id 19480. Get test QMS from the [faucet](https://faucet.testnet.qms.finance).)
+**App:** https://qmslend.dpdns.org (QMS Testnet, chain id 19480. Get test QMS from the [faucet](https://faucet.testnet.qms.finance).)
 
 ## Contracts
 
