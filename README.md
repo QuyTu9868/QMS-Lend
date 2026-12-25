@@ -4,6 +4,8 @@ Lock QMS, borrow a test stablecoin (qUSD), and pay it back to get your QMS again
 
 **App:** https://qmslend.dpdns.org (QMS Testnet, chain id 19480. Get test QMS from the [faucet](https://faucet.testnet.qms.finance).)
 
+**Demo video:** [docs/demo.mp4](docs/demo.mp4) (about 3.5 minutes, captions, no sound). Recorded by a script on the live site with a test wallet of the builder: the transactions are real, the wallet popup is not shown, and playback is sped up 1.3x.
+
 ## Contracts
 
 All verified on QMSScan. No owner, no upgrade.
