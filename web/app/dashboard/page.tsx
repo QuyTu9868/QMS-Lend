@@ -1,5 +1,5 @@
 "use client";
-import { DEMO, DEPLOYER, Market, REAL, qmsTestnet } from "@/lib/chain";
+import { BUILDER_WALLETS, DEMO, Market, REAL, qmsTestnet } from "@/lib/chain";
 import { num, ratio, useHistory, useOracle } from "@/lib/data";
 
 const link = (a: string) => `${qmsTestnet.blockExplorers.default.url}/address/${a}`;
@@ -8,7 +8,7 @@ function Board({ market: m }: { market: Market }) {
   const { data, isError } = useHistory(m);
   const { price } = useOracle(m);
   const open = data?.vaults.filter((v) => v.debt > 0n) ?? [];
-  const outside = data?.vaults.filter((v) => v.owner.toLowerCase() !== DEPLOYER.toLowerCase()).length;
+  const outside = data?.vaults.filter((v) => !BUILDER_WALLETS.includes(v.owner.toLowerCase())).length;
   return (
     <section className="card">
       <h2>{m.demo ? "Demo market" : "Main market"}</h2>

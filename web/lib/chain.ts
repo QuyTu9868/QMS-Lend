@@ -13,6 +13,8 @@ export const LOCAL_RPC = process.env.NEXT_PUBLIC_RPC_URL;
 
 export const PAIR = "0x4B27678442acd1C273dbA99E250eFdc6FEEBdB10";
 export const DEPLOYER = "0x5aCB457616578fD84D114746da8c47FAA182cA43";
+/** The builder's own wallets (deployer and two test wallets), left out of the user count. */
+export const BUILDER_WALLETS = [DEPLOYER, "0x18F7719E18e3644a2fEF5f14F7B820Af5544aB0e", "0xE35774E7B88F1b6e9840E64FFad95e55fF3aF9E4"].map((a) => a.toLowerCase());
 export const DEPLOY_BLOCK = 199936n;
 export const ORACLE = "0x43ef6d5eeEE10F1Ee6a19dc149633411d44CA632";
 
