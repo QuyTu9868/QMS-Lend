@@ -21,6 +21,7 @@ function Board({ market: m }: { market: Market }) {
         <div><dt>QMS locked</dt><dd>{num(data?.locked)}</dd></div>
         <div><dt>{m.symbol} in circulation</dt><dd>{num(data?.supply)}</dd></div>
         <div><dt>Open vaults</dt><dd>{data ? open.length : "..."}</dd></div>
+        <div><dt>Wallets that borrowed, including the builder&apos;s</dt><dd>{data?.vaults.length ?? "..."}</dd></div>
         <div><dt>Wallets that borrowed, not counting the builder</dt><dd>{outside ?? "..."}</dd></div>
         <div><dt>Liquidations</dt><dd>{data?.liquidations ?? "..."}</dd></div>
         <div><dt>Redemptions</dt><dd>{data?.redemptions ?? "..."}</dd></div>
